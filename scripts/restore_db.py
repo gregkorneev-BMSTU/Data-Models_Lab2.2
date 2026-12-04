@@ -33,6 +33,10 @@ with sqlite3.connect(restored_path) as connection:
     cursor.execute("PRAGMA integrity_check;")
     integrity = cursor.fetchone()[0]
 
+    # Проверяем внешние ключи
+    cursor.execute("PRAGMA foreign_key_check;")
+    foreign_key_violations = cursor.fetchall()
+
     cursor.execute("SELECT COUNT(*) FROM teacher;")
     teacher_count = cursor.fetchone()[0]
 
@@ -42,6 +46,14 @@ with sqlite3.connect(restored_path) as connection:
 if integrity != "ok":
     raise RuntimeError("Восстановленная база повреждена")
 
+if foreign_key_violations:
+    for table, rowid, parent, foreign_key_id in foreign_key_violations:
+        print(
+            f"Таблица {table}, rowid={rowid}, родительская таблица {parent}, "
+            f"номер внешнего ключа {foreign_key_id}"
+        )
+    raise RuntimeError("Нарушена ссылочная целостность восстановленной базы")
+
 if "phone" not in columns:
     raise RuntimeError("Столбец phone не найден")
 
@@ -49,5 +61,7 @@ print("Восстановление базы данных завершено у�
 print(f"Источник: {latest_backup}")
 print(f"Восстановленный файл: {restored_path}")
 print(f"Проверка целостности: {integrity}")
+print("Проверка внешних ключей: успешно")
+print("Количество нарушений: 0")
 print(f"Количество преподавателей: {teacher_count}")
 print("Столбец phone присутствует.")

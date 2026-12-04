@@ -33,6 +33,11 @@ with closing(sqlite3.connect(backup_path)) as connection:
         "PRAGMA integrity_check;"
     ).fetchone()[0]
 
+    # Проверяем внешние ключи
+    foreign_key_violations = connection.execute(
+        "PRAGMA foreign_key_check;"
+    ).fetchall()
+
     teacher_count = connection.execute(
         "SELECT COUNT(*) FROM teacher;"
     ).fetchone()[0]
@@ -40,7 +45,17 @@ with closing(sqlite3.connect(backup_path)) as connection:
 if integrity != "ok":
     raise RuntimeError("Ошибка проверки резервной копии")
 
+if foreign_key_violations:
+    for table, rowid, parent, foreign_key_id in foreign_key_violations:
+        print(
+            f"Таблица {table}, rowid={rowid}, родительская таблица {parent}, "
+            f"номер внешнего ключа {foreign_key_id}"
+        )
+    raise RuntimeError("Нарушена ссылочная целостность резервной копии")
+
 print("Резервное копирование завершено успешно.")
 print(f"Резервная копия: {backup_path}")
 print(f"Проверка целостности: {integrity}")
+print("Проверка внешних ключей: успешно")
+print("Количество нарушений: 0")
 print(f"Количество преподавателей: {teacher_count}")
