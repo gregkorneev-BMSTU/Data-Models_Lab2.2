@@ -56,7 +56,7 @@ with sqlite3.connect(database_path) as connection:
             row["teacher_id"],
             row["surname"],
             row["first_name"],
-            row["patronymic"],
+            row["patronymic"], #преобразование не требуется, поскольку библиотека json автоматически преобразует null в None.
             row["position"]
         ))
 

@@ -49,7 +49,7 @@ with sqlite3.connect(database_path) as connection:
             int(row["teacher_id"]),
             row["surname"],
             row["first_name"],
-            row["patronymic"] or None,
+            row["patronymic"] or None, #Если отчество пустое, Python преобразует пустую строку в None, который при записи в SQLite становится NULL
             row["position"]
         ))
 

@@ -1,5 +1,5 @@
 
-import json
+import json #Подключаем библиотеку для работы с JSON.
 import sqlite3
 from pathlib import Path
 
@@ -17,7 +17,7 @@ output_path.parent.mkdir(parents=True, exist_ok=True)
 
 # Подключаемся к базе данных
 connection = sqlite3.connect(database_path)
-connection.row_factory = sqlite3.Row
+connection.row_factory = sqlite3.Row #Позволяет обращаться к полученным данным по названиям столбцов.
 
 try:
     cursor = connection.cursor()
@@ -29,13 +29,13 @@ try:
     """)
 
     # Преобразуем строки таблицы в словари
-    rows = [dict(row) for row in cursor.fetchall()]
+    rows = [dict(row) for row in cursor.fetchall()] #Преобразуем каждую запись базы данных в словарь Python.
 finally:
     connection.close()
 
 # Записываем данные в JSON
 with open(output_path, "w", encoding="utf-8") as file:
-    json.dump(rows, file, ensure_ascii=False, indent=4)
+    json.dump(rows, file, ensure_ascii=False, indent=4) #Записываем данные в JSON-файл.
 
 print("Экспорт JSON завершён успешно.")
 print(f"Количество экспортированных записей: {len(rows)}")

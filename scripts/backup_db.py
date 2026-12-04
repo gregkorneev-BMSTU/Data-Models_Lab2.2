@@ -16,11 +16,9 @@ if not database_path.is_file():
 # Создаём папку для резервных копий
 backup_dir.mkdir(parents=True, exist_ok=True)
 
-# Получаем дату и время
-timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")
+timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f") # Получаем дату и время
 
-# Формируем имя резервной копии
-backup_path = backup_dir / f"LR1_part2_backup_{timestamp}.sqlite"
+backup_path = backup_dir / f"LR1_part2_backup_{timestamp}.sqlite" # Формируем имя резервной копии
 
 # Создаём резервную копию SQLite
 with closing(sqlite3.connect(database_path)) as source:
@@ -33,7 +31,7 @@ with closing(sqlite3.connect(backup_path)) as connection:
         "PRAGMA integrity_check;"
     ).fetchone()[0]
 
-    # Проверяем внешние ключи
+# Проверяем внешние ключи
     foreign_key_violations = connection.execute(
         "PRAGMA foreign_key_check;"
     ).fetchall()

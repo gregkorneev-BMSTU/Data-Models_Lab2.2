@@ -22,7 +22,7 @@ with sqlite3.connect(database_path) as connection:
     """)
 
     rows = cursor.fetchall()
-    columns = [column[0] for column in cursor.description]
+    columns = [column[0] for column in cursor.description] #Получаем все записи результата.
 
 # Записываем результат в CSV
 with open(output_path, "w", newline="", encoding="utf-8") as file:

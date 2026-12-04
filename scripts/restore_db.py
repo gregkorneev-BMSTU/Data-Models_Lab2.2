@@ -23,8 +23,7 @@ restore_dir.mkdir(parents=True, exist_ok=True)
 # Формируем путь восстановленной базы
 restored_path = restore_dir / "LR1_part2_restored.sqlite"
 
-# Восстанавливаем базу из резервной копии
-shutil.copy2(latest_backup, restored_path)
+shutil.copy2(latest_backup, restored_path) # Восстанавливаем базу из резервной копии
 
 # Проверяем восстановленную базу
 with sqlite3.connect(restored_path) as connection:
