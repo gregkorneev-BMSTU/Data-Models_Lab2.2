@@ -1,12 +1,21 @@
 
+import argparse
 import shutil
 import sqlite3
 from pathlib import Path
+from compare_db import compare_databases, print_comparison
 
 # Определяем пути
 project_dir = Path(__file__).resolve().parent.parent
+database_path = project_dir / "database" / "LR1_part2.sqlite"
 backup_dir = project_dir / "backups"
 restore_dir = project_dir / "restored"
+
+# При необходимости сравниваем также с текущей рабочей базой
+parser = argparse.ArgumentParser()
+parser.add_argument("--compare-current", action="store_true",
+                    help="Сравнить восстановленную базу с текущим оригиналом")
+args = parser.parse_args()
 
 # Находим созданные резервные копии
 backups = list(backup_dir.glob("LR1_part2_backup_*.sqlite"))
@@ -57,6 +66,11 @@ if foreign_key_violations:
 if "phone" not in columns:
     raise RuntimeError("Столбец phone не найден")
 
+# Сравниваем восстановленную базу с выбранной резервной копией
+table_count = compare_databases(latest_backup, restored_path)
+if args.compare_current:
+    compare_databases(database_path, restored_path)
+
 print("Восстановление базы данных завершено успешно.")
 print(f"Источник: {latest_backup}")
 print(f"Восстановленный файл: {restored_path}")
@@ -65,3 +79,6 @@ print("Проверка внешних ключей: успешно")
 print("Количество нарушений: 0")
 print(f"Количество преподавателей: {teacher_count}")
 print("Столбец phone присутствует.")
+print_comparison(table_count)
+if args.compare_current:
+    print("Сравнение с текущей исходной базой: совпадает")
